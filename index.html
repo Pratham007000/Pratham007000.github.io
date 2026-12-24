@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratham Shetty</title>
+<meta name="description" content="Pratham Shetty, ECE student at IIIT Bangalore. Digital hardware for machine learning: transformer accelerators, low-power circuits and models on microcontrollers.">
+<meta property="og:title" content="Pratham Shetty">
+<meta property="og:description" content="Digital hardware for machine learning: transformer accelerators, low-power circuits and models on microcontrollers.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pratham007000.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d1828'/%3E%3Cpath d='M4 22h6V10h8v12h6V10h4' fill='none' stroke='%23f2cf63' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;600&display=swap">
+<style>
+/* Colours are named after chip-layout layers: metal = links, contact = names, poly = prompt, diff = live signals. */
+:root {
+  color-scheme: dark;
+  --bg: #1d1828; --lift: #272036; --rule: #40375a;
+  --text: #ebe6f3; --dim: #a89fbd;
+  --metal: #8dbbff; --contact: #f2cf63; --poly: #ff8577; --diff: #83d8a4;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #f7f5fa; --lift: #ebe6f2; --rule: #cfc6de;
+    --text: #251e35; --dim: #675d7c;
+    --metal: #1f55b5; --contact: #7d5a00; --poly: #b8372a; --diff: #1c7344;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f5fa; --lift: #ebe6f2; --rule: #cfc6de;
+  --text: #251e35; --dim: #675d7c;
+  --metal: #1f55b5; --contact: #7d5a00; --poly: #b8372a; --diff: #1c7344;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 16px/1.6 "Spline Sans Mono", ui-monospace, Menlo, Consolas, monospace;
+  -webkit-text-size-adjust: 100%;
+}
+main { max-width: 860px; margin: 0 auto; padding: clamp(32px, 8vh, 88px) 20px 96px; }
+section { margin-top: 56px; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: var(--metal); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--contact); outline-offset: 3px; border-radius: 2px; }
+
+.cmd { font-size: 1rem; font-weight: 400; margin-bottom: 14px; overflow-wrap: anywhere; }
+.cmd::before { content: "pratham@iiitb:~$ "; color: var(--poly); }
+h1 { font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.1; font-weight: 600; letter-spacing: -.03em; color: var(--contact); }
+.lede { margin-top: 18px; max-width: 62ch; }
+.lede + .lede { margin-top: 12px; }
+h3 { font-size: 1rem; font-weight: 400; color: var(--dim); margin: 26px 0 10px; }
+h3:first-of-type { margin-top: 0; }
+.dim { color: var(--dim); }
+
+.items li { padding: 10px 0; }
+.items .head { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 20px; }
+.items .head > :first-child { font-weight: 600; overflow-wrap: anywhere; }
+.items p { max-width: 66ch; }
+time, .when { color: var(--dim); white-space: nowrap; }
+
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 28px; }
+dt { color: var(--dim); }
+
+#wave { position: relative; border: 1px solid var(--rule); border-radius: 4px; background: var(--lift); padding: 12px 14px 10px; }
+#wave svg { display: block; width: 100%; font: inherit; overflow: visible; }
+#wave text { fill: var(--dim); font-size: 13px; stroke: var(--lift); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+#wave .grid { stroke: var(--rule); }
+#wave .idle, #wave .clk { fill: none; stroke: var(--diff); stroke-width: 1.5; }
+#wave .clk { stroke: var(--dim); stroke-width: 1; }
+#wave .bus { fill: var(--bg); stroke: var(--diff); stroke-width: 1.5; }
+#wave a text { fill: var(--metal); }
+#wave .val { fill: var(--text) !important; stroke: none; }
+#wave a:hover .bus, #wave a:focus-visible .bus { stroke: var(--contact); }
+#wave .cursor { stroke: var(--poly); visibility: hidden; }
+#wave .lanes { animation: sweep 1.1s ease-out; }
+@keyframes sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+#readout { min-height: 1.6em; margin-top: 8px; color: var(--dim); font-size: 14px; }
+
+#log > * { margin-bottom: 14px; }
+#log .out { white-space: pre-wrap; overflow-wrap: anywhere; }
+#log .echo::before { content: "pratham@iiitb:~$ "; color: var(--poly); }
+form { display: flex; align-items: baseline; }
+form label { color: var(--poly); white-space: pre; }
+#in { flex: 1; min-width: 0; border: 0; padding: 4px 0; background: none; color: inherit; font: inherit; caret-color: var(--contact); }
+#in:focus { outline: none; }
+form:focus-within { box-shadow: 0 1px 0 var(--contact); }
+#in::placeholder { color: var(--dim); opacity: 1; }
+.keys { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.keys button { font: inherit; font-size: 14px; color: var(--text); background: var(--lift); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 14px; cursor: pointer; }
+.keys button:hover { border-color: var(--contact); }
+
+@media (max-width: 620px) {
+  main { padding-inline: 16px; }
+  .cmd::before, #log .echo::before { content: "$ "; }
+  form label span { display: none; }
+  dl { grid-template-columns: 1fr; gap: 0; }
+  dd { margin-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { #wave .lanes { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="cmd">whoami</p>
+    <h1>Pratham Shetty</h1>
+    <p class="lede">I work where digital hardware meets machine learning: accelerators for transformers, low-power circuits, and small models that run on microcontrollers.</p>
+    <p class="lede dim">Integrated M.Tech in Electronics and Communication Engineering, IIIT Bangalore, 2023–2028.</p>
+  </header>
+
+  <section id="timeline" hidden>
+    <h2 class="cmd">gtkwave timeline.vcd</h2>
+    <div id="wave"></div>
+    <p id="readout"></p>
+  </section>
+
+  <section id="projects">
+    <h2 class="cmd">ls projects/</h2>
+
+    <h3># hardware for AI</h3>
+    <ul class="items">
+      <li data-from="2026-09" data-to="2026-12">
+        <div class="head"><a href="https://github.com/Pratham007000/narrow-edge-zeros">narrow-edge-zeros</a><span class="when">Sep – Dec 2026</span></div>
+        <p>Speeds up sparse systolic accelerators by choosing each tile's orientation at compile time, so the narrow edge meets the zeros. 1.97× on 90%-pruned BERT over a fixed 16×16 tile. Cycle model, SystemVerilog RTL and 45 nm synthesis.</p>
+      </li>
+      <li data-from="2026-01" data-to="2026-10">
+        <div class="head"><a href="https://github.com/Pratham007000/ud-cordic-rope">ud-cordic-rope</a><span class="when">Jan – Oct 2026</span></div>
+        <p>A rotary position embedding (RoPE) accelerator for LLMs built on uniformly distributed CORDIC. RTL, Genus synthesis scripts and perplexity evaluation.</p>
+      </li>
+    </ul>
+
+    <h3># signals and communication</h3>
+    <ul class="items">
+      <li data-from="2026-02" data-to="2026-05">
+        <div class="head"><a href="https://github.com/Pratham007000/MLW-Project">csi-l2o</a><span class="when">Feb – May 2026</span></div>
+        <p>PyTorch reimplementation of Csi-L2O, a published method for low-complexity CSI feedback in massive MIMO.</p>
+      </li>
+      <li data-from="2025-08" data-to="2025-11">
+        <div class="head"><a href="https://github.com/Pratham007000/HBC-FEMM-Models">hbc-femm-models</a><span class="when">Aug – Nov 2025</span></div>
+        <p>Finite element models of human body communication channels, built in FEMM.</p>
+      </li>
+      <li>
+        <div class="head"><a href="https://github.com/Pratham007000/Intermapping-Physiological-Signals">physio-intermapping</a><span class="when">May – Jul 2025</span></div>
+        <p>Predicts PPG and other body signals from ECG, with a small LSTM ported to Arduino Nano 33 BLE and Raspberry Pi Pico.</p>
+      </li>
+    </ul>
+
+    <h3># circuits, vision and robotics</h3>
+    <ul class="items">
+      <li data-from="2026-01" data-to="2026-04">
+        <div class="head"><a href="https://github.com/Pratham007000/VR-Final-Project">visual-search</a><span class="when">Jan – Apr 2026</span></div>
+        <p>Fashion image search using YOLOv8, BLIP-2, CLIP and FAISS.</p>
+      </li>
+      <li data-from="2025-11" data-to="2025-12">
+        <div class="head"><a href="https://github.com/Pratham007000/High-Speed-Hybrid-Logic-Full-Adder-Using-High-Performance-10-T-XOR-XNOR-Cell">hybrid-full-adder</a><span class="when">Nov – Dec 2025</span></div>
+        <p>Cadence Virtuoso implementation of a published full adder based on a 10-transistor XOR-XNOR cell.</p>
+      </li>
+      <li data-from="2024-09" data-to="2024-11">
+        <div class="head"><a href="https://github.com/Pratham007000/Fire-Extinguisher-Robot">fire-robot</a><span class="when">Sep – Nov 2024</span></div>
+        <p>Arduino robot that finds a flame, drives to it and puts it out.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="experience">
+    <h2 class="cmd">cat experience.log</h2>
+    <ul class="items">
+      <li data-intern="LLM" data-from="2026-05" data-to="2026-07">
+        <div class="head"><span>Summer Research Intern, IIIT Bangalore</span><span class="when">May – Jul 2026</span></div>
+        <p>Low-precision accelerator hardware for LLM inference on RISC-V processors.</p>
+      </li>
+      <li data-intern="physio" data-from="2025-05" data-to="2025-07">
+        <div class="head"><span>Research Intern, IIIT Bangalore</span><span class="when">May – Jul 2025</span></div>
+        <p>Signal processing and machine learning on physiological signals.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="papers">
+    <h2 class="cmd">cat papers.txt</h2>
+    <ul class="items">
+      <li>
+        <p><a href="https://github.com/Pratham007000/narrow-edge-zeros">Point the Narrow Edge at the Zeros</a></p>
+        <p class="dim">Submitted to VLSI TSA 2027</p>
+      </li>
+      <li>
+        <p><a href="https://github.com/Pratham007000/ud-cordic-rope">A Uniformly Distributed CORDIC RoPE Accelerator for Large Language Models</a></p>
+        <p class="dim">Submitted to ISCAS 2027</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="tools">
+    <h2 class="cmd">cat tools.txt</h2>
+    <dl>
+      <dt>Languages</dt><dd>Verilog, SystemVerilog, C, C++, Python, MATLAB, LaTeX</dd>
+      <dt>Hardware</dt><dd>Cadence Genus, Cadence Virtuoso, FEMM, Arduino</dd>
+      <dt>ML</dt><dd>PyTorch, TensorFlow, scikit-learn, NumPy</dd>
+      <dt>Everyday</dt><dd>Linux, Git</dd>
+    </dl>
+  </section>
+
+  <section id="contact">
+    <h2 class="cmd">cat contact.txt</h2>
+    <p class="lede" style="margin-top:0">Open to collaborating on RISC-V, AI accelerators and low-power embedded systems. I'd also welcome help with analog layout.</p>
+    <dl style="margin-top:16px">
+      <dt>Email</dt><dd><a href="mailto:prathamas015@gmail.com">prathamas015@gmail.com</a></dd>
+      <dt>GitHub</dt><dd><a href="https://github.com/Pratham007000">Pratham007000</a></dd>
+      <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/pratham-shetty-31a14a2b1/">pratham-shetty</a></dd>
+      <dt>Instagram</dt><dd><a href="https://instagram.com/pratham01553">pratham01553</a></dd>
+    </dl>
+  </section>
+
+  <section id="shell" hidden>
+    <div id="log" role="log" aria-live="polite"></div>
+    <form autocomplete="off">
+      <label for="in"><span>pratham@iiitb:~</span>$ </label>
+      <input id="in" aria-label="Type a command" placeholder="type help" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    </form>
+    <div class="keys" aria-label="Shortcuts">
+      <button type="button">help</button><button type="button">fortune</button><button type="button">theme</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // The page's own list items are the only source of data for the waveform and the shell.
+  const projects = $$('#projects li').map(li => ({
+    name: $('a', li).textContent, url: $('a', li).href, when: $('.when', li).textContent,
+    about: $('p', li).textContent, from: li.dataset.from, to: li.dataset.to
+  }));
+  const interns = $$('#experience li').map(li => ({ label: li.dataset.intern, from: li.dataset.from, to: li.dataset.to }));
+
+  /* ---------- waveform ---------- */
+  const START = 2024 * 12 + 8;                       // Sep 2024
+  const idx = s => { const [y, m] = s.split('-').map(Number); return y * 12 + m - 1 - START; };
+  const dated = projects.filter(p => p.from).sort((a, b) => idx(b.to) - idx(a.to) || idx(b.from) - idx(a.from));
+  const END = Math.max(...dated.map(p => idx(p.to))) + 1;
+  const wave = $('#wave'), readout = $('#readout');
+  const hint = 'One clock cycle is one month. Select a signal to open its repository.';
+  let lastW = 0;
+
+  function draw() {
+    const W = Math.floor(wave.clientWidth - 28);
+    if (W <= 0 || W === lastW) return;
+    const first = !lastW; lastW = W;
+    const stacked = W < 560, left = stacked ? 0 : 170, step = (W - left) / END;
+    const rowH = stacked ? 46 : 32, amp = 18, top = 26;
+    const x = m => +(left + m * step).toFixed(1);
+    const rows = [{ name: 'intern', segs: interns }, ...dated.map(p => ({ name: p.name, url: p.url, when: p.when, segs: [p] }))];
+    const H = top + rowH * (rows.length + 1);
+    let s = '';
+
+    for (let m = 0; m <= END; m++) {
+      const month = (START + m) % 12;
+      if (month % 6 === 0) {
+        s += `<line class="grid" x1="${x(m)}" x2="${x(m)}" y1="18" y2="${H}"/>`;
+        if (m < END - 2) s += `<text x="${x(m)}" y="12">${MONTHS[month]} ${String(Math.floor((START + m) / 12)).slice(2)}</text>`;
+      }
+    }
+
+    const base = r => top + r * rowH + (stacked ? 40 : 25);
+    const label = (r, t) => stacked ? `<text x="0" y="${base(r) - amp - 6}">${t}</text>` : `<text x="0" y="${base(r) - 4}">${t}</text>`;
+
+    let clk = `M${x(0)} ${base(0)}`;
+    for (let m = 0; m < END; m++) clk += `V${base(0) - amp + 4}H${x(m + .5)}V${base(0)}H${x(m + 1)}`;
+    s += label(0, 'clk') + `<g class="lanes"><path class="clk" d="${clk}"/></g>`;
+
+    rows.forEach((row, i) => {
+      const r = i + 1, y0 = base(r), y1 = y0 - amp, mid = y0 - amp / 2, k = Math.min(5, step / 2);
+      const segs = [...row.segs].sort((a, b) => idx(a.from) - idx(b.from));
+      let at = x(0), lane = '';
+      for (const g of segs) {
+        const a = x(idx(g.from)), b = x(idx(g.to) + 1);
+        if (a > at) lane += `<path class="idle" d="M${at} ${mid}H${a}"/>`;
+        lane += `<path class="bus" d="M${a} ${mid}L${a + k} ${y1}H${b - k}L${b} ${mid}L${b - k} ${y0}H${a + k}Z"/>`;
+        const text = g.label || `${idx(g.to) - idx(g.from) + 1} mo`;
+        if (b - a > text.length * 7.9 + 10) lane += `<text class="val" x="${(a + b) / 2}" y="${mid + 4.5}" text-anchor="middle">${text}</text>`;
+        at = b;
+      }
+      if (at < x(END)) lane += `<path class="idle" d="M${at} ${mid}H${x(END)}"/>`;
+      const body = `<rect x="0" y="${y1 - (stacked ? 20 : 6)}" width="${W}" height="${rowH - 2}" fill="transparent"/>${label(r, row.name)}<g class="lanes">${lane}</g>`;
+      s += row.url ? `<a href="${row.url}" aria-label="${row.name}, ${row.when}">${body}</a>` : `<g>${body}</g>`;
+    });
+
+    s += `<line class="cursor" y1="18" y2="${H}"/>`;
+    wave.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="Timeline of internships and projects, ${MONTHS[START % 12]} 2024 onward">${s}</svg>`;
+    if (!first) $$('.lanes', wave).forEach(g => g.style.animation = 'none');
+
+    const svg = $('svg', wave), cur = $('.cursor', wave);
+    svg.onpointermove = e => {
+      const px = e.clientX - svg.getBoundingClientRect().left, m = Math.floor((px - left) / step);
+      if (m < 0 || m >= END) return svg.onpointerleave();
+      cur.setAttribute('x1', px); cur.setAttribute('x2', px); cur.style.visibility = 'visible';
+      const on = rows.filter(q => q.segs.some(g => idx(g.from) <= m && m <= idx(g.to))).map(q => q.name);
+      readout.textContent = `${MONTHS[(START + m) % 12]} ${Math.floor((START + m) / 12)}: ${on.join(', ') || 'idle'}`;
+    };
+    svg.onpointerleave = () => { cur.style.visibility = 'hidden'; readout.textContent = hint; };
+  }
+  $('#timeline').hidden = false;
+  readout.textContent = hint;
+  draw();
+  new ResizeObserver(draw).observe(wave);
+
+  /* ---------- shell ---------- */
+  const log = $('#log'), input = $('#in'), root = document.documentElement;
+  const past = []; let pos = 0;
+  $('#shell').hidden = false;
+  try { const t = localStorage.getItem('theme'); if (t) root.dataset.theme = t; } catch {}
+
+  const find = q => projects.find(p => p.name === q) || (q && projects.find(p => p.name.startsWith(q)));
+  const missing = q => q ? `No project called "${q}". Type ls to see the names.` : 'Add a project name, for example: cat ud-cordic-rope';
+  const go = id => { $(id).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const cmds = {
+    help: () => ['ls              list projects', 'cat <project>   read about one', 'open <project>  open its repository', 'papers          go to papers',
+                 'contact         go to contact details', 'theme           switch light and dark', 'fortune         hardware wisdom', 'clear           clear this output'].join('\n'),
+    ls: () => projects.map(p => p.name).join('\n'),
+    cat: q => { const p = find(q); return p ? `${p.name} (${p.when})\n${p.about}\n${p.url}` : missing(q); },
+    open: q => { const p = find(q); if (!p) return missing(q); window.open(p.url, '_blank', 'noopener'); return `Opening ${p.url}`; },
+    papers: () => { go('#papers'); return 'Jumped to papers.'; },
+    contact: () => { go('#contact'); return 'Jumped to contact.'; },
+    whoami: () => 'pratham',
+    fortune: () => '80% of hardware design is just debugging timing violations!',
+    theme: () => {
+      const now = root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      const next = now === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+      return `Switched to ${next}.`;
+    }
+  };
+  const add = (cls, text) => { const p = document.createElement('p'); p.className = cls; p.textContent = text; log.append(p); };
+
+  function run(line) {
+    line = line.trim();
+    if (!line) return;
+    past.push(line); pos = past.length;
+    const [c, ...rest] = line.toLowerCase().split(/\s+/);
+    if (c === 'clear') { log.replaceChildren(); return; }
+    add('echo', line);
+    add('out', Object.hasOwn(cmds, c) ? cmds[c](rest.join(' ').replace(/^projects\//, '')) : `${c}: command not found. Type help for the list.`);
+    if (c !== 'papers' && c !== 'contact') $('.keys').scrollIntoView({ block: 'nearest' });
+  }
+  $('#shell form').addEventListener('submit', e => { e.preventDefault(); run(input.value); input.value = ''; });
+  $$('.keys button').forEach(b => b.addEventListener('click', () => run(b.textContent)));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' && pos > 0) { input.value = past[--pos]; e.preventDefault(); }
+    else if (e.key === 'ArrowDown' && pos < past.length) { input.value = past[++pos] || ''; e.preventDefault(); }
+    else if (e.key === 'Tab' && !e.shiftKey && input.value) {
+      const [c, q] = input.value.split(/\s+/);
+      const pool = q === undefined ? Object.keys(cmds) : projects.map(p => p.name);
+      const hits = pool.filter(n => n.startsWith(q === undefined ? c : q));
+      const full = q === undefined ? hits[0] : `${c} ${hits[0]}`;
+      if (hits.length === 1 && full !== input.value) { input.value = full; e.preventDefault(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
